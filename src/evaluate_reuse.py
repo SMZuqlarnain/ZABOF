@@ -60,7 +60,7 @@ def survey(file):
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Run with assertions enabled')
     with tempfile.TemporaryDirectory() as d:counts=interruptions(Path(d))
-    scores=[survey(f) for f in sorted(Path('evidence/pilot').glob('survey-*.csv'))]
+    scores=[survey(f) for f in sorted((Path(__file__).resolve().parents[1]/'evidence/pilot').glob('survey-*.csv'))]
     assert len(scores)==2
     print(json.dumps(dict(interruptions=counts,mean_survey_rmse={m:np.mean([v[m] for v in scores],axis=0).round(4).tolist() for m in scores[0]}),indent=2))
 

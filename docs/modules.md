@@ -13,7 +13,7 @@ flowchart LR
   G -->|Remove active role| H[Standby]
 ```
 
-The included catalog contains vision, follow, environment, LiDAR view, people count and logging. For a live UI example run the hub and open /modules. The registry persists across restarts. Session approval and target state must be reacquired. Imported JSON packages operate on approved scalar signals. See [the worked example](../DEVELOPERS.md).
+The included catalog contains vision, follow, environment, LiDAR view, people count and logging. For a live UI example run the hub and open /modules. The registry persists across restarts. Session approval and target state must be reacquired. Imported JSON packages operate on approved scalar signals. See [the worked example](../src/DEVELOPERS.md).
 
 ## ROS 2 design from the original project report
 
@@ -56,6 +56,6 @@ The LiDAR View example below shows a simulated obstacle at 0.88 m. The red marke
 
 ## Survey reconstruction
 
-Run python plot_survey.py from the repository root to regenerate this figure from the first pilot survey. Orange denotes the sampled route. White denotes omitted points. Each reference and estimate pair uses the same scale.
+Run python plot_survey.py from the src directory to regenerate this figure from the first pilot survey. Orange denotes the sampled route. White denotes omitted points. Each reference and estimate pair uses the same scale.
 
 ![Reference fields and inverse squared distance estimates](survey.png)

@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 from matplotlib.ticker import MaxNLocator
-d=np.genfromtxt('evidence/pilot/survey-71000-astar.csv',delimiter=',',names=True)
+d=np.genfromtxt('../evidence/pilot/survey-71000-astar.csv',delimiter=',',names=True)
 a=d[::10]
 xy=np.c_[a['x'],a['y']]
 x=np.arange(-6.6,6.61,.2)
@@ -32,5 +32,5 @@ for i,(key,label) in enumerate(zip(['temperature_C','humidity_pct','pm25_ug_m3']
   ax.tick_params(labelsize=11)
  bar=fig.colorbar(im,ax=axs[i,:],shrink=.88,pad=.025)
  bar.locator=MaxNLocator(4);bar.update_ticks();bar.set_label(label,fontsize=12)
-fig.savefig('docs/survey.png',dpi=300)
+fig.savefig('../docs/survey.png',dpi=300)
 
