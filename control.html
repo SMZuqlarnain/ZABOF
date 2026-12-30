@@ -1,0 +1,241 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZABOF · Local station</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e9f4f5;background:#09131c;font:15px/1.5 "Segoe UI",sans-serif}main{width:min(1150px,94%);margin:26px auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{padding-bottom:19px;border-bottom:1px solid #28404b}strong{font-size:22px;letter-spacing:3px}small{font-size:11px;letter-spacing:1.7px;color:#8faebb;font-weight:600}button,input,a{padding:11px 16px;border-radius:9px;border:1px solid #324857;background:#1b2c3a;color:#e3edf1;font:inherit;cursor:pointer;text-decoration:none}button:hover,a:hover{border-color:#64d8bc}button.active,.primary{background:#64e4bf;color:#09251c;font-weight:600}button:disabled{opacity:.4;cursor:default}.red{background:#812f39;border-color:#da6269;color:white;font-weight:650}.mint,b{color:#6be3c6}h1{font-size:30px;letter-spacing:-1px;margin:12px 0}h2{font-size:19px;margin:5px 0 10px}p{color:#a7bcc9;margin:10px 0}section{background:#11202c;border:1px solid #243b48;border-radius:15px;padding:18px}nav{justify-content:start;margin:20px 0}article{display:grid;grid-template-columns:1.7fr 1fr;gap:18px}aside{display:flex;flex-direction:column;gap:14px}img{display:block;width:100%;aspect-ratio:4/3;background:#061019;border-radius:9px;margin:13px 0;cursor:crosshair}output{display:block;font-size:20px;font-weight:600}#code{letter-spacing:5px;font: bold 27px monospace;color:#7aefd2;margin:10px 0}#msg{color:#ffba7b}#mobile{max-width:450px;margin:8vh auto}input{width:100%;font-size:24px;letter-spacing:6px;margin-bottom:10px}#mobile button{width:100%;margin:5px 0}hr{border:0;border-top:1px solid #2b4351;margin:16px 0}[hidden]{display:none!important}@media(max-width:760px){article{grid-template-columns:1fr}button,a{padding:9px}section{padding:13px}}
+#library{margin:26px 0}#apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px}
+#apps section{display:flex;flex-direction:column;gap:10px;min-height:240px}
+#apps section.running{border-color:#60d7b4;background:#102c30}
+#apps h2{margin:0}#apps p{margin:0;flex:1}#apps small{letter-spacing:.6px}
+#apps button{padding:8px 14px}#apps .remove{background:none;border:none;color:#bbcad5}
+.badge{font-size:12px;color:#b3c7d6}.running .badge{color:#64e4bf}
+svg{width:40px;height:40px;padding:8px;border-radius:11px;background:#203d50;color:#81cdf9}
+.running svg{background:#1c504b;color:#8cf1d2}
+#tools{margin-bottom:14px}#radar{width:100%;display:block}
+#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#d9fff3;color:#12362d;border-radius:8px;box-shadow:0 3px 22px #0006;z-index:3}
+#manager{color:#76e4c4}#library nav button{border-radius:20px;padding:7px 15px}
+dialog{max-width:min(420px,90%);background:#11202c;border:1px solid #426072;border-radius:16px;color:inherit;padding:24px}
+dialog::backdrop{background:#04101ccc}#modeName{font-size:17px}
+@media(max-width:670px){header>small{display:none}#apps section{min-height:0}#apps{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}}
+#packageFile{font-size:14px;letter-spacing:0;margin-top:12px;padding:14px}
+#packageFile::file-selector-button{background:#6be3c6;border:0;border-radius:5px;padding:7px 12px;cursor:pointer}
+#packagePreview{white-space:pre-line;color:#aed0e6}#packageError{color:#ffbe82}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:10px}
+#cards div{background:#142c39;border:1px solid #305062;border-radius:10px;padding:12px}
+#cards output{font-size:24px}#cards small{letter-spacing:1px}#reading.warn{color:#ffad66}
+#importBox a{border:none;background:transparent;padding:0;color:#6be3c6;font-size:14px}
+#floor{display:block;width:100%;max-height:60vh;aspect-ratio:15/11;height:auto;max-width:81.81vh;margin:auto;cursor:crosshair;border-radius:10px}
+#gps{font-variant-numeric:tabular-nums}#mapstate{color:#74eac7}#mapError{color:#ffbc82}
+</style>
+<main><header><strong><span class="mint">◈</span> ZABOF</strong><small>LOCAL STATION　 /　 ISAAC SIM</small><button class="red" id="halt">■　Stop</button></header>
+<div id="library" hidden>
+<div class="row"><a href="/">← Dashboard</a><span>Active　<b id="modeName">Standby</b></span></div>
+<div class="row"><h1>Module manager</h1><button class="primary" id="openImport">↑ Import module</button></div>
+<dialog id="importBox"><small>ZABOF　/　API 1</small><h2>Install a local module</h2>
+<p>Choose a .zabof or JSON file. Modules can read sensors and show alerts. They cannot drive the robot.</p>
+<input type="file" id="packageFile" aria-label="Module file" accept=".zabof,.json">
+<div class="row"><a href="/Clearance.zabof" download="Clearance.zabof">Download sample</a><a href="/DEVELOPERS.md" target="_blank">Developer guide ↗</a></div>
+<p id="packagePreview"></p><p id="packageError" role="alert"></p>
+<div class="row"><button id="reject">Cancel</button><button class="primary" id="installFile" disabled>Install module</button></div></dialog>
+<p>Install from this PC. Activating a module stops the current task.</p>
+<nav id="filter"><button data-f="all" class="active">All</button><button data-f="installed">Installed</button><button data-f="available">Available</button></nav>
+<div id="apps"></div></div>
+<dialog id="confirmRemove"><h2 id="removeTitle"></h2><p id="removeBody"></p><div class="row"><button id="cancel">Cancel</button><button id="removeOk" class="red">Remove</button></div></dialog>
+<div id="notice" role="status" hidden></div>
+<div id="desk">
+<nav><a id="manager" href="/modules">▦ Modules</a><button data-m="idle">Standby</button><button id="mapButton">Warehouse map</button><span id="shortcuts" style="display:contents"></span></nav>
+<section id="mapPanel" hidden style="margin-bottom:16px">
+<div class="row"><h2>Warehouse map</h2><b id="mapstate"></b><button id="cancelRoute">Cancel route</button></div>
+<p>Click open floor to drive there. Orange blocks are obstacles. The green arrow shows the robot and its heading.</p>
+<canvas id="floor" width="1200" height="880" aria-label="Warehouse floor plan, north up, grid squares one metre"></canvas>
+<div class="row"><p id="gps"></p><span id="goal"></span></div><div id="mapError" role="alert"></div>
+</section>
+<section id="warehouse" hidden style="margin-bottom:16px">
+<div class="row"><h2>Warehouse survey</h2><small>SIMULATED SENSORS</small><button id="survey" class="primary">Start survey</button><a href="/telemetry.csv" download="warehouse.csv">Export CSV</a></div>
+<div class="row" style="margin:16px 0"><div><small>AIR QUALITY · PM2.5</small><output id="pm"></output></div><div><small>RELATIVE HUMIDITY</small><output id="humidity"></output></div><div><small>TEMPERATURE</small><output id="temp"></output></div><div><small>LOCATION</small><output id="zone"></output></div></div>
+<progress id="route" max="8.6" style="width:100%;accent-color:#70e9c7"></progress><div class="row"><span>Cold storage</span><span>Packing</span><span>Dry storage</span><span>Loading dock</span></div>
+<p id="sampleStatus"></p></section>
+<section id="tools" hidden><div class="row"><h2 id="toolName"></h2><b id="reading"></b><a id="download" href="/telemetry.csv" download="zabof-telemetry.csv">Export CSV</a></div>
+<div id="cards" hidden></div><canvas id="radar" width="920" height="310"></canvas><p id="detail"></p></section>
+<article><section><div class="row"><small>01　/　ONBOARD CAMERA</small><b id="online"></b></div>
+<img id="cam" alt="Waiting for Isaac Sim"><div class="row"><b id="status"></b><span id="objects"></span></div>
+<p id="hint"></p></section>
+<aside><section><small>02　/　COMPANION</small><h2 id="paired">Pair a session</h2><div id="code"></div>
+<p id="guide">Open the companion tab and enter the six digits above. Leave it open while following.</p>
+<div class="row"><a href="/phone" target="_blank" rel="noopener">Open companion ↗</a><button id="unlink">Unpair</button></div></section>
+<section><small>03　/　TELEMETRY</small><div class="row"><div><p>Front LiDAR</p><output id="range"></output></div><div><p>Speed command</p><output id="speed"></output></div></div>
+</section>
+<section><small>04　/　SIMULATION</small><p>Test a blocked path or restart the scene. No physical motors are connected.</p><div class="row"><button id="block">Add barrier</button><button id="reset">Reset scene</button></div></section></aside></article></div>
+<div id="mobile" hidden><section><small>COMPANION　 /　 THIS BROWSER ONLY</small><h1>Follow session</h1>
+<div id="entry"><p>Enter the code on the dashboard.</p><input id="digits" inputmode="numeric" maxlength="6" aria-label="Pairing code"><button class="primary" id="pair">Pair with ZABOF</button></div>
+<div id="connected" hidden><b>● Paired locally</b><p id="details"></p><img id="mobilecam" alt="Selected person"><button class="primary" id="allow">Confirm selected person</button><button class="red" id="pause">Stop following</button><button id="leave">Disconnect</button></div></section></div><p id="msg" role="alert"></p></main>
+<script>
+const $=id=>document.getElementById(id),phone=location.pathname==='/phone';
+let token=sessionStorage.device||'',request=null,last=0;
+async function act(op,fields={}){
+ const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,token,...fields})}).catch(()=>null);
+ if(!r){$('msg').textContent='Station offline';return null}
+ const d=await r.json();if(d.error){$('msg').textContent=d.error;return null}
+ if(op!=='beat')$('msg').textContent='';return d
+}
+function bind(id,op){$(id).onclick=()=>act(op)}
+function camera(el,t){if(t&&t!==last&&el.complete){last=t;el.src='/camera?t='+t}}
+if(phone){
+ document.title='ZABOF · Companion';$('desk').hidden=$('halt').hidden=true;$('mobile').hidden=false;
+ $('pair').onclick=async()=>{let d=await act('pair',{code:$('digits').value});if(d){token=sessionStorage.device=d.token;$('digits').value='';tick()}};
+ $('leave').onclick=async()=>{await act('leave');token='';sessionStorage.removeItem('device');tick()};
+ $('allow').onclick=()=>act('approve',{request});bind('pause','pause');
+ async function tick(){
+ $('entry').hidden=!!token;$('connected').hidden=!token;if(!token)return;
+ const d=await act('beat');if(!d){token='';sessionStorage.removeItem('device');return}
+ request=d.request;$('allow').disabled=!request||d.confirmed;
+ $('details').textContent=d.confirmed?d.reason:request?'Check the green outline. Confirm only if it is you.':'Select Follow me on the dashboard, then click your image.';
+ $('mobilecam').hidden=!request;if(request)camera($('mobilecam'),Date.now())
+ }
+ tick();setInterval(tick,700)
+}else{
+ const managing=location.pathname==='/modules';
+ $('desk').hidden=managing;$('library').hidden=!managing;
+ if(managing)document.title='ZABOF · Module manager';
+ let selected='all',cache='',lastState,removing,timer;
+ const icons={vision:'M3 9V4H8 M16 4H21V9 M21 15V20H16 M8 20H3V15 M7 12Q12 4 17 12Q12 20 7 12Z',follow:'M12 3V6 M12 18V21 M3 12H6 M18 12H21 M12 5A7 7 0 1 0 12.01 5 M12 10A2 2 0 1 0 12.01 10',monitor:'M8 14V6A3 3 0 0 1 14 6V14 A5 5 0 1 1 8 14 M11 10V17 M17 6H21 M17 10H20',radar:'M3 18A9 9 0 0 1 21 18H3 M7 18A5 5 0 0 1 17 18 M12 18L19 5',people:'M3 20V18Q3 14 9 14Q15 14 15 18V20 M9 4A4 4 0 1 0 9.01 4 M16 5Q22 8 16 11 M17 14Q21 15 21 20',logger:'M5 3H19V21H5Z M9 8H15 M9 12H15 M9 16H13'};
+ function notify(text){clearTimeout(timer);$('notice').textContent=text;$('notice').hidden=false;timer=setTimeout(()=>$('notice').hidden=true,2600)}
+ function button(text,run,cls=''){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=run;return b}
+ async function change(op,m){
+   const r=await act(op,{id:m.id});
+   if(!r)return notify($('msg').textContent);
+   selected=op==='install'?'installed':'all';cache='';notify(m.name+(op==='install'?' installed':' removed'));await update()
+ }
+ async function activate(id){if(await act('mode',{mode:id})){if(managing)location.href='/';else update()}}
+ let pending;
+ $('openImport').onclick=()=>{
+   pending=null;$('packageFile').value='';$('packagePreview').textContent=$('packageError').textContent='';
+   $('installFile').disabled=true;$('importBox').showModal()
+ };
+ $('reject').onclick=()=>$('importBox').close();
+ $('packageFile').onchange=async e=>{
+   const f=e.target.files[0];pending=null;$('installFile').disabled=true;
+   $('packagePreview').textContent=$('packageError').textContent='';
+   if(!f)return;
+   try{
+     if(f.size>32768)throw Error('Choose a file smaller than 32 KB.');
+     const m=JSON.parse(await f.text()),p=await act('preview',{package:m});
+     if(f!==e.target.files[0])return;
+     if(!p)throw Error($('msg').textContent);
+     $('packagePreview').textContent=m.name+'  ·  v'+m.version+'\n'+m.author+'  /  '+m.id+'\n'+m.description+'\n\nReads '+p.needs+'  ·  '+p.cards+' cards  ·  '+p.rules+' rules';
+     pending=m;$('installFile').disabled=false
+   }catch(err){$('packageError').textContent=err.message}
+ };
+ $('installFile').onclick=async()=>{
+   if(!pending)return;
+   $('installFile').disabled=true;
+   const m=pending,res=await act('import',{package:m});
+   if(!res){$('packageError').textContent=$('msg').textContent;return}
+   $('importBox').close();selected='installed';cache='';notify(m.name+' installed');await update()
+ };
+ document.querySelector('[data-m]').onclick=()=>activate('idle');
+ $('cancel').onclick=()=>$('confirmRemove').close();
+ $('removeOk').onclick=()=>{$('confirmRemove').close();change('remove',removing)};
+ for(const b of $('filter').children)b.onclick=()=>{selected=b.dataset.f;cache='';if(lastState)library(lastState)};
+ function library(s){
+   lastState=s;const key=JSON.stringify([s.modules,s.mode,selected]);if(key===cache)return;cache=key;
+   const installed=s.modules.filter(m=>m.installed);
+   $('modeName').textContent=s.modules.find(m=>m.id===s.mode)?.name||'Standby';
+   $('shortcuts').replaceChildren(...installed.map(m=>{const b=button(m.name,()=>activate(m.id));b.dataset.m=m.id;return b}));
+   if(!managing)return;
+   for(const b of $('filter').children){
+    const f=b.dataset.f;b.classList.toggle('active',selected===f);
+    b.textContent=({all:'All',installed:'Installed',available:'Available'})[f]+'  '+(f==='all'?s.modules.length:f==='installed'?installed.length:s.modules.length-installed.length)
+   }
+   $('apps').replaceChildren();
+   for(const m of [...s.modules].sort((a,b)=>Number(!!b.api)-Number(!!a.api))){
+    if(selected!=='all'&&m.installed!==(selected==='installed'))continue;
+    const on=m.id===s.mode,card=document.createElement('section');card.classList.toggle('running',on);
+    card.innerHTML='<div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path/></svg><span class="badge"></span></div><h2></h2><p></p><small></small><div class="row"></div>';
+    card.querySelector('path').setAttribute('d',icons[m.id]||'M8 6L2 12L8 18 M16 6L22 12L16 18 M14 3L10 21');
+    card.querySelector('.badge').textContent=(on?'● Active':m.installed?'Installed':'Available')+'  ·  v'+m.version;
+    card.querySelector('h2').textContent=m.name;card.querySelector('p').textContent=m.description;card.querySelector('small').textContent=m.api?'Imported · '+m.author+' · '+m.needs:m.needs;
+    const row=card.lastChild;
+    if(!m.installed)row.append(button('+ Install',()=>change('install',m),'primary'));
+    else {
+      row.append(button(on?'Deactivate':'Activate',()=>activate(on?'idle':m.id),on?'':'primary'));
+      row.append(button('Remove',()=>{removing=m;$('removeTitle').textContent='Remove '+m.name+'?';$('removeBody').textContent=(on?'The robot will return to standby. ':'')+(m.api?'Keep your package file to reinstall it.':'You can reinstall this module from the local catalog.');$('confirmRemove').showModal()},'remove'))
+    }
+    $('apps').append(card)
+   }
+   if(!$('apps').children.length)$('apps').textContent=selected==='available'?'All modules are installed.':'Nothing installed. Choose Available to get started.'
+ }
+ function instruments(s){
+   const m=s.mode,custom=s.modules.find(a=>a.id===m&&a.api);$('tools').hidden=!custom&&!['radar','logger','people'].includes(m);if($('tools').hidden)return;
+   $('toolName').textContent=$('modeName').textContent;$('radar').hidden=m!=='radar';$('download').hidden=m!=='logger';
+   $('cards').hidden=!custom;$('reading').classList.toggle('warn',!!custom&&s.panel?.level==='warning');
+   if(custom){
+     $('reading').textContent=s.online?s.panel?.message||'Starting…':'Offline';
+     $('detail').textContent=custom.description;
+     $('cards').replaceChildren(...(s.panel?.cards||[]).map(c=>{
+       const el=document.createElement('div');el.innerHTML='<small></small><output></output>';
+       el.firstChild.textContent=c.label;el.lastChild.textContent=s.online&&c.value!==null?c.value+' '+c.unit:'—';return el
+     }));return
+   }
+   $('reading').textContent=!s.online?'Offline':m==='logger'?s.samples+' samples':m==='people'?s.count+' in view · Peak '+s.peak:s.front==null?'No scan':s.front.toFixed(2)+' m ahead';
+   $('detail').textContent=m==='logger'?'Latest 3,600 readings in memory. Export before station shutdown.':m==='people'?'Counts current detections, not unique visitors.':'Forward is up. Rings are 1 m apart. Red marks the front stop zone.';
+   if(m!=='radar')return;
+   const c=$('radar').getContext('2d');c.clearRect(0,0,920,310);c.strokeStyle='#355264';
+   for(let i=1;i<=6;i++){c.beginPath();c.arc(460,299,48*i,Math.PI,2*Math.PI);c.stroke()}
+   c.fillStyle='#ed5d5d99';c.fillRect(446,268,28,31);c.fillStyle='#67efcd';
+   if(s.online)for(const [x,y] of s.scan)if(x>0&&Math.hypot(x,y)<5.99)c.fillRect(457-48*y,296-48*x,6,6)
+ }
+ bind('halt','stop');bind('unlink','unpair');bind('block','barrier');bind('reset','reset');bind('survey','survey');bind('cancelRoute','cancel');
+ $('mapButton').onclick=async()=>{if(lastState?.mode!=='monitor')await activate('monitor');$('mapPanel').scrollIntoView({block:'nearest'})};
+ $('floor').onclick=async e=>{
+   const r=e.target.getBoundingClientRect(),x=15*(e.clientX-r.left)/r.width-7.5,y=5.5-11*(e.clientY-r.top)/r.height;
+   const ok=await act('navigate',{x,y});$('mapError').textContent=ok?'':$('msg').textContent;
+   if(ok)await update()
+ };
+ function drawMap(s){
+   $('mapButton').hidden=!s.modules.some(m=>m.id==='monitor'&&m.installed);
+   $('mapPanel').hidden=s.mode!=='monitor';if($('mapPanel').hidden)return;
+   const g=$('floor').getContext('2d'),pos=s.position;
+   $('mapstate').textContent=s.online?(s.reason==='Planning'?'No route · choose another point':s.reason):'Simulator offline';$('cancelRoute').disabled=!s.route.length;
+   $('gps').textContent=pos&&s.online?'Simulated GPS   '+s.weather.latitude.toFixed(7)+'° N   '+s.weather.longitude.toFixed(7)+'° E   ·   x '+pos[0].toFixed(2)+' m   y '+pos[1].toFixed(2)+' m':'Waiting for position';
+   $('goal').textContent=s.destination?'Target  '+s.destination.map(v=>v.toFixed(2)).join(', ')+' m':'15 × 11 m   ·   1 m grid';
+   g.setTransform(80,0,0,-80,600,440);
+   function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x-w/2,y-h/2,w,h)}
+   rect(0,0,15,11,'#496173');rect(0,0,14.4,10.28,'#081620');
+   for(let i=-7;i<=7;i++){rect(i,0,.012,10.28,'#203445');if(Math.abs(i)<6)rect(0,i,14.4,.012,'#203445')}
+   for(const [x,y,w,h,k] of s.obstacles){
+     rect(x,y,w,h,({rack:'#355472',cold:'#35788b',dock:'#415e68',bench:'#85664b',post:'#f8d17b'})[k]||'#ff873c');
+     if(k==='rack')for(let j=-1;j<=1;j++)rect(x+j*.6,y,.04,h,'#142938')
+   }
+   g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#e6f2ff';g.font='bold 21px Segoe UI';g.textAlign='center';
+   for(const [name,x,y] of [['COLD',-5.8,2.6],['RACKS',-3.78,4.37],['PACKING',-.83,2.6],['STORAGE',2.07,4.37],['DOCK',5.3,2.1],['N ↑',6.45,4.7]])g.fillText(name,600+x*80,447-y*80);
+   g.restore();if(!pos||!s.online)return;
+   if(s.route.length){g.beginPath();g.moveTo(...pos);for(const pt of s.route)g.lineTo(...pt);g.strokeStyle='#76edcc';g.lineWidth=.055;g.stroke()}
+   if(s.destination){g.beginPath();g.arc(...s.destination,.15,0,Math.PI*2);g.strokeStyle='#ffdf76';g.lineWidth=.055;g.stroke()}
+   g.save();g.translate(...pos);g.rotate(s.yaw);g.beginPath();g.arc(0,0,.27,0,2*Math.PI);g.fillStyle='#63f0bd';g.fill();g.fillStyle='#092c32';g.beginPath();g.moveTo(.22,0);g.lineTo(-.13,.16);g.lineTo(-.05,0);g.lineTo(-.13,-.16);g.fill();g.restore()
+ }
+ $('cam').onclick=e=>{if(lastState?.mode!=='follow')return;let r=e.target.getBoundingClientRect();act('select',{x:(e.clientX-r.left)*640/r.width,y:(e.clientY-r.top)*480/r.height})};
+ async function update(){
+ try{const s=await (await fetch('/state')).json();
+ library(s);if(managing)return;instruments(s);drawMap(s);
+ for(const b of document.querySelectorAll('[data-m]'))b.classList.toggle('active',b.dataset.m===s.mode);
+ $('online').textContent=s.online?'● Connected':'○ Waiting for simulator';
+ $('paired').textContent=s.paired?'Companion paired':'Pair a session';$('code').textContent=s.code||'';
+ $('unlink').disabled=!s.paired;$('guide').textContent=s.paired?'Keep the companion tab open. Follow commands need its confirmation.':'Enter this code in the companion tab. Both tabs stay on this PC.';
+ $('status').textContent=s.online?s.reason:'Commands suspended';$('objects').textContent=s.objects.join(' · ');
+ $('hint').textContent=({follow:'Click a yellow person box, then confirm the green selection on the companion tab.',idle:'Choose a mode above. Standby holds the robot still.',vision:'YOLO11n • Live detections. Motion is disabled.',monitor:'Start a survey along the central aisle. The robot stops at the dock or when LiDAR detects a blocked path.'})[s.mode]||s.modules.find(m=>m.id===s.mode)?.description||'';
+ $('range').textContent=s.front==null?'—':(s.front>=6?'≥ 6':s.front.toFixed(2))+' m';
+ $('speed').textContent=(s.online?s.speed:0).toFixed(2)+' m/s';$('block').textContent=s.barrier?'Remove barrier':'Add barrier';
+ $('warehouse').hidden=!['monitor','logger'].includes(s.mode);$('survey').hidden=s.mode!=='monitor';
+ const env=s.online?s.weather:null;
+ $('survey').disabled=!env||env.x_m>=4.6;$('survey').textContent=s.survey?'Pause survey':'Start survey';
+ $('pm').textContent=env?env.pm25_ug_m3+' µg/m³':'—';$('temp').textContent=env?env.temperature_C+' °C':'—';
+ $('humidity').textContent=env?env.humidity_pct+'% RH':'—';$('zone').textContent=env?.zone||'—';
+ $('route').value=env?env.x_m+4:0;
+ $('sampleStatus').textContent=s.samples+' samples · '+(env?'x '+env.x_m+' m / y '+env.y_m+' m · Reset scene to restart at cold storage.':'Waiting for simulator');
+ camera($('cam'),s.seq)
+ }catch{$('online').textContent='Station offline'}
+ }update();setInterval(update,300)
+}
+</script></html>
+
+

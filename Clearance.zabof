@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "id": "workshop.clearance",
+  "name": "Clearance Watch",
+  "version": "1.0.0",
+  "author": "ZABOF Workshop",
+  "description": "Compare front clearance with a 1.2 m warning threshold and check both sides of the corridor.",
+  "cards": [
+    {"label":"Front range","value":"front_m","unit":"m"},
+    {"label":"Margin to warning","value":["-", "front_m", 1.2],"unit":"m"},
+    {"label":"Closest side","value":["min","left_m","right_m"],"unit":"m"}
+  ],
+  "rules": [
+    {"when":["<","front_m",1.2],"message":"Obstacle within 1.2 m","level":"warning"},
+    {"when":[">=","front_m",1.2],"message":"Front range above warning threshold","level":"info"}
+  ]
+}

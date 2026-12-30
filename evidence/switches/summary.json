@@ -1,0 +1,11 @@
+{
+  "planned": 0,
+  "completed": 0,
+  "groups": [],
+  "switches_planned": 1000,
+  "switches": {
+    "n": 1000,
+    "passed": 1000,
+    "p95_us": 0.9
+  }
+}

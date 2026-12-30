@@ -1,0 +1,6 @@
+{
+  "id": "follow",
+  "name": "Follow me",
+  "version": "1.0.0",
+  "description": "Follow a selected person after confirmation in the companion tab."
+}

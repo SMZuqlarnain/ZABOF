@@ -1,0 +1,6 @@
+{
+  "id": "logger",
+  "name": "Trip Logger",
+  "version": "1.0.0",
+  "description": "Record range and climate samples once per second and export a CSV."
+}

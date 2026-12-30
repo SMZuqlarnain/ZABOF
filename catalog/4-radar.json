@@ -1,0 +1,6 @@
+{
+  "id": "radar",
+  "name": "LiDAR View",
+  "version": "1.0.0",
+  "description": "Inspect a live 180° scan and spot obstacles in the front stop zone."
+}

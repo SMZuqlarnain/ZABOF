@@ -1,0 +1,7 @@
+suite,seed,contrast,delta_length_m,delta_ms,delta_expanded,delta_success
+navigation,41000,dijkstra minus astar,0.0,45.640800000001036,1310,0
+navigation,41001,dijkstra minus astar,0.0,39.66460000083316,1179,0
+pallet,51000,dijkstra minus astar,0.06067910929305631,32.52549999979237,1018,0
+pallet,51001,dijkstra minus astar,0.0,30.118599999696016,947,0
+noise,81000,noisy minus clean,-4.604447875515837,7.27059999917401,0,-1
+noise,81001,noisy minus clean,-5.430694431674923,-23.365999999441556,0,-1

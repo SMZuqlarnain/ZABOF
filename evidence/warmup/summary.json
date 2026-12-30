@@ -1,0 +1,35 @@
+{
+  "planned": 2,
+  "completed": 2,
+  "groups": [
+    {
+      "suite": "follow",
+      "variant": "astar",
+      "n": 2,
+      "passed": 2,
+      "low95": 0.34238022395464934,
+      "high95": 1.0,
+      "outcomes": {
+        "tracked": 2
+      },
+      "median_length_m": 0.9991728649831896,
+      "median_min_center_m": 1.1960249988734724,
+      "median_expanded": 0.0,
+      "median_sim_s": 8.0,
+      "median_wall_s": 6.78532099999984
+    }
+  ],
+  "switches_planned": 0,
+  "gpu_pct": {
+    "median": 19.0,
+    "peak": 99.0
+  },
+  "cpu_pct": {
+    "median": 17.3,
+    "peak": 84.2
+  },
+  "vram_MiB": {
+    "median": 4142.0,
+    "peak": 4447.0
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "id": "vision",
+  "name": "Object detection",
+  "version": "1.0.0",
+  "description": "See YOLO labels on the camera feed while the robot stays still."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "monitor",
+  "name": "Environment",
+  "version": "1.0.0",
+  "description": "Read simulated temperature and humidity at the robot’s location."
+}
