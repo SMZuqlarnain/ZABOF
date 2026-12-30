@@ -39,3 +39,23 @@ Survey estimates use each completed pilot route sampled once per second. A 0.2 m
 | Inverse squared distance | 0.95 | 2.89 | 12.96 |
 
 Two surveys are insufficient for ranking methods across buildings. No interpolation result validates instrument accuracy.
+
+## Visual walkthrough
+
+The original demonstration starts with six built-in applications installed. Select **Import module**, choose Clearance.zabof and inspect its sensor requirements before installation.
+
+![Catalog before import](catalog.png)
+
+Clearance Watch appears as a seventh installed application. The active role remains Standby until the operator explicitly activates a capability.
+
+![Installed packages after importing Clearance Watch](installed.png)
+
+The LiDAR View example below shows a simulated obstacle at 0.88 m. The red marker identifies the stop zone. This frame is from an interface demonstration, not a braking measurement.
+
+![Simulated scan and forward range](lidar.png)
+
+## Survey reconstruction
+
+Run python plot_survey.py from the repository root to regenerate this figure from the first pilot survey. Orange denotes the sampled route. White denotes omitted points. Each reference and estimate pair uses the same scale.
+
+![Reference fields and inverse squared distance estimates](survey.png)
